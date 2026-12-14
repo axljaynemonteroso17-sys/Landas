@@ -19,3 +19,15 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::prefix('psgc')->middleware('auth')->group(function () {
+    Route::get('regions', [\App\Http\Controllers\PsgcController::class, 'regions']);
+    Route::get('regions/{region}/provinces', [\App\Http\Controllers\PsgcController::class, 'provinces']);
+    Route::get('provinces/{province}/cities', [\App\Http\Controllers\PsgcController::class, 'cities']);
+    Route::get('cities/{city}/barangays', [\App\Http\Controllers\PsgcController::class, 'barangays']);
+});
+Route::middleware('auth')->group(function () {
+    Route::get('psgc/regions/{region}/cities', [\App\Http\Controllers\PsgcController::class, 'citiesByRegion']);
+    Route::get('journey', [\App\Http\Controllers\JourneyController::class, 'index'])->name('journey');
+    Route::resource('memories', \App\Http\Controllers\MemoryController::class)->except(['show']);
+});
