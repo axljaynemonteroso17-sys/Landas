@@ -1,7 +1,7 @@
 import SpecularButton from '@/components/SpecularButton';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link } from '@inertiajs/react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 
 type Region = { code: string; name: string; regionName: string };
@@ -171,20 +171,26 @@ function RegionCard({ region, cardClass, btnColor }: { region: Region; cardClass
                 </SpecularButton>
             </div>
 
-            {open && (
-                <ul className="relative mt-3 max-h-40 space-y-1 overflow-y-auto text-sm">
-                    {loading && <li>Loading...</li>}
-                    {error && !loading && <li>Could not load places right now.</li>}
-                    {!error && !loading && items && items.length === 0 && <li>Nothing to show right now.</li>}
-                    {!error &&
-                        items?.map((i) => (
+                        <AnimatePresence initial={false}>
+                {open && (
+                    <motion.ul
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                        className="relative mt-3 max-h-40 space-y-1 overflow-y-auto text-sm"
+                    >
+                        {loading && <li>Loading...</li>}
+                        {items && items.length === 0 && !loading && <li>Nothing to show right now.</li>}
+                        {items?.map((i) => (
                             <li key={i.code} className="relative pl-4">
                                 <span aria-hidden="true" className="absolute top-2 left-0 h-1.5 w-1.5 rounded-full bg-current" />
                                 {i.name}
                             </li>
                         ))}
-                </ul>
-            )}
+                    </motion.ul>
+                )}
+            </AnimatePresence>
         </motion.div>
     );
 }
@@ -252,7 +258,7 @@ export default function JourneyPage({ sections }: { sections: Section[] }) {
                                 <p className="mt-2 text-sm opacity-80">
                                     {s.regions.length} regions · {s.memories} of your memories here
                                 </p>
-                                <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                <div className="mt-6 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                     {s.regions.map((r) => (
                                         <RegionCard key={r.code} region={r} cardClass={t.card} btnColor={t.btn} />
                                     ))}
