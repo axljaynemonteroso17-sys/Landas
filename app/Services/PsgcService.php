@@ -50,13 +50,18 @@ class PsgcService
     {
         $key = "psgc:exists:{$level}:{$code}";
 
-        if (Cache::get($key) === true) {
-            return true;
+        // Both answers are cached: "yes" for a day, "no" for an hour, so a
+        // retired place doesn't trigger a live API call on every page load.
+        $cached = Cache::get($key);
+        if ($cached !== null) {
+            return $cached;
         }
 
         try {
             $res = Http::timeout(5)->get("{$this->base}/{$level}/{$code}/");
+
             if ($res->status() === 404) {
+                Cache::put($key, false, 60 * 60);
                 return false;
             }
             if ($res->successful()) {
