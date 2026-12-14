@@ -39,7 +39,42 @@ class PsgcService
         return File::exists($file) ? json_decode(File::get($file), true) : [];
     }
 
-    public function regions(): array { return $this->get('regions'); }
+    public function regions(): array
+{
+    // Region number order: I, II, III, IV-A, IV-B, V ... XII, XIII (Caraga), then NCR, CAR, BARMM
+    $order = [
+        '010000000', // Region I
+        '020000000', // Region II
+        '030000000', // Region III
+        '040000000', // Region IV-A
+        '170000000', // Region IV-B (MIMAROPA)
+        '050000000', // Region V
+        '060000000', // Region VI
+        '070000000', // Region VII
+        '080000000', // Region VIII
+        '090000000', // Region IX
+        '100000000', // Region X
+        '110000000', // Region XI
+        '120000000', // Region XII
+        '160000000', // Region XIII (Caraga)
+        '130000000', // NCR
+        '140000000', // CAR
+        '150000000', // BARMM
+    ];
+
+    $regions = $this->get('regions');
+
+    usort($regions, function ($a, $b) use ($order) {
+        $pa = array_search($a['code'], $order, true);
+        $pb = array_search($b['code'], $order, true);
+
+        // Unknown codes (for example a newly created region) go last, by code
+        return [$pa === false ? 999 : $pa, $a['code']]
+            <=> [$pb === false ? 999 : $pb, $b['code']];
+    });
+
+    return $regions;
+}
     public function provinces(string $region): array { return $this->get("regions/{$region}/provinces"); }
     public function citiesByRegion(string $region): array { return $this->get("regions/{$region}/cities-municipalities"); }
     public function cities(string $province): array { return $this->get("provinces/{$province}/cities-municipalities"); }
