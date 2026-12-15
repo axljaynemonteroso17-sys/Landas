@@ -1,5 +1,9 @@
+import SpecularButton from '@/components/SpecularButton';
+import BorderGlow from '@/components/BorderGlow';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
 
 type Memory = {
     id: number;
@@ -12,68 +16,220 @@ type Memory = {
 type PageLink = { url: string | null; label: string; active: boolean };
 type Props = { memories: { data: Memory[]; links: PageLink[] } };
 
+type Island = 'luzon' | 'visayas' | 'mindanao';
+
+// Same island colors as the Journey page: blue, gold, red
+const accent: Record<
+    Island,
+    { bg: string; text: string; glowColor: string; colors: string[]; btnColor: string; chip: string; label: string }
+> = {
+    luzon: {
+        bg: '#0A6CE1',
+        text: 'text-white',
+        glowColor: '210 90 75',
+        colors: ['#38bdf8', '#60a5fa', '#ffffff'],
+        btnColor: '#ffffff',
+        chip: 'bg-white/15',
+        label: 'Luzon',
+    },
+    visayas: {
+        bg: '#F3BF2F',
+        text: 'text-slate-900',
+        glowColor: '35 90 35',
+        colors: ['#b45309', '#f59e0b', '#7c2d12'],
+        btnColor: '#0f172a',
+        chip: 'bg-slate-900/10',
+        label: 'Visayas',
+    },
+    mindanao: {
+        bg: '#D90E0E',
+        text: 'text-white',
+        glowColor: '0 90 75',
+        colors: ['#fb7185', '#f87171', '#fda4af'],
+        btnColor: '#ffffff',
+        chip: 'bg-white/15',
+        label: 'Mindanao',
+    },
+};
+
+// The page only receives a location string, so the island group is matched by region name.
+// Anything not matched falls back to Luzon.
+const visayasRegions = ['visayas'];
+const mindanaoRegions = ['zamboanga', 'mindanao', 'davao', 'soccsksargen', 'caraga', 'bangsamoro', 'barmm'];
+
+function islandOf(location: string): Island {
+    const l = location.toLowerCase();
+    if (mindanaoRegions.some((r) => l.includes(r))) return 'mindanao';
+    if (visayasRegions.some((r) => l.includes(r))) return 'visayas';
+    return 'luzon';
+}
+
+function Star({ className = '', delay = 0 }: { className?: string; delay?: number }) {
+    return (
+        <motion.svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className={`pointer-events-none absolute fill-amber-300 drop-shadow-[0_0_12px_rgba(252,211,77,0.5)] ${className}`}
+            initial={{ opacity: 0, scale: 0.4, rotate: -20 }}
+            animate={{ opacity: [0.35, 0.45, 0.35], scale: 1, rotate: 0 }}
+            transition={{
+                opacity: { duration: 3, repeat: Infinity, delay },
+                scale: { duration: 0.8, delay },
+                rotate: { duration: 0.8, delay },
+            }}
+        >
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
+        </motion.svg>
+    );
+}
+
 export default function Index({ memories }: Props) {
+    // Delete confirmation lives in the page instead of the browser's confirm() popup
+    const [confirmId, setConfirmId] = useState<number | null>(null);
+
     const remove = (id: number) => {
-        if (confirm('Delete this memory?')) router.delete(`/memories/${id}`, { preserveScroll: true });
+        router.delete(`/memories/${id}`, { preserveScroll: true, onFinish: () => setConfirmId(null) });
     };
+
+    const goCreate = () => router.visit('/memories/create');
 
     return (
         <AppLayout breadcrumbs={[{ title: 'My Memories', href: '/memories' }]}>
             <Head title="My Memories" />
-            <div className="mx-auto w-full max-w-4xl space-y-5 p-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-semibold">My Memories</h1>
-                    <Link href="/memories/create" className="rounded-md bg-primary px-4 py-2 text-primary-foreground">
-                        + Add memory
-                    </Link>
+
+            {/* Hero: sun, three stars and waves (same as Journey) */}
+            <motion.header
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-teal-800 px-6 pt-16 pb-24 text-center text-white"
+            >
+                <motion.div
+                    initial={{ y: 60, opacity: 0 }}
+                    animate={{ y: 0, opacity: 0.45 }}
+                    transition={{ duration: 1.4 }}
+                    className="pointer-events-none absolute top-4 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 blur-sm sm:h-56 sm:w-56"
+                />
+                <Star className="top-6 left-[6%] h-8 w-8 sm:h-12 sm:w-12" delay={0.2} />
+                <Star className="top-6 right-[6%] h-8 w-8 sm:h-12 sm:w-12" delay={0.5} />
+                <Star className="bottom-12 left-1/2 h-8 w-8 -translate-x-1/2 sm:bottom-14 sm:h-12 sm:w-12" delay={0.8} />
+
+                <div className="relative z-10">
+                    <h1 className="font-serif text-4xl font-bold sm:text-5xl">My Memories</h1>
+                    <p className="mx-auto mt-4 max-w-xl text-lg opacity-90">
+                        Every place you have pinned along the archipelago, from Luzon to Mindanao.
+                    </p>
+                    <div className="mt-6 flex justify-center">
+                        <SpecularButton onClick={goCreate}>+ Add memory</SpecularButton>
+                    </div>
                 </div>
 
-                {memories.data.length === 0 && (
-                    <p className="rounded-md border p-6 text-center text-muted-foreground">
-                        No memories yet. Add your first place on the journey.
-                    </p>
-                )}
+                <svg className="absolute bottom-0 left-0 block h-16 w-full" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 80 C 240 20, 480 140, 720 80 S 1200 20, 1440 80 L1440 160 L0 160 Z" fill="#0f766e" opacity="0.55" />
+                    <path d="M0 105 C 300 60, 540 150, 800 105 S 1220 70, 1440 110 L1440 160 L0 160 Z" fill="#0e4f5c" opacity="0.8" />
+                    <path d="M0 130 C 360 100, 620 160, 960 130 S 1300 110, 1440 135 L1440 160 L0 160 Z" fill="#0f172a" />
+                </svg>
+            </motion.header>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {memories.data.map((m) => (
-                        <div key={m.id} className="space-y-2 rounded-lg border p-4">
-                            <h2 className="text-lg font-medium">{m.title}</h2>
-                            <p className="text-sm text-muted-foreground">
-                                {m.location}
-                                {m.visited_on && ` · ${m.visited_on}`}
-                            </p>
-                            {m.location_changed && (
-                                <p className="rounded bg-amber-100 px-2 py-1 text-xs text-amber-800">
-                                    This place may have been renamed or removed in PSGC. Please edit and re-select it.
-                                </p>
-                            )}
-                            {m.note && <p className="text-sm">{m.note}</p>}
-                            <div className="flex gap-3 pt-2 text-sm">
-                                <Link href={`/memories/${m.id}/edit`} className="underline">
-                                    Edit
-                                </Link>
-                                <button onClick={() => remove(m.id)} className="text-red-500 underline">
-                                    Delete
-                                </button>
+            <div className="bg-slate-900 px-6 py-10 text-white">
+                <div className="mx-auto w-full max-w-5xl space-y-8">
+                    {memories.data.length === 0 && (
+                        <div className="rounded-xl border border-white/15 bg-white/5 p-10 text-center">
+                            <p className="font-serif text-xl">No memories yet.</p>
+                            <p className="mt-2 text-slate-300">Pick a region, province and city to pin your first place.</p>
+                            <div className="mt-5 flex justify-center">
+                                <SpecularButton onClick={goCreate}>Pin your first place</SpecularButton>
                             </div>
                         </div>
-                    ))}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                    {memories.links.map((l, i) =>
-                        l.url ? (
-                            <Link
-                                key={i}
-                                href={l.url}
-                                preserveScroll
-                                className={`rounded border px-3 py-1 text-sm ${l.active ? 'bg-primary text-primary-foreground' : ''}`}
-                                dangerouslySetInnerHTML={{ __html: l.label }}
-                            />
-                        ) : (
-                            <span key={i} className="px-3 py-1 text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: l.label }} />
-                        ),
                     )}
+
+                    {/* items-start: cards keep their own height */}
+                    <div className="grid items-start gap-4 sm:grid-cols-2">
+                        {memories.data.map((m, i) => {
+                            const a = accent[islandOf(m.location)];
+                            return (
+                                <motion.div
+                                    key={m.id}
+                                    initial={{ opacity: 0, y: 24 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: i * 0.06, duration: 0.45 }}
+                                >
+                                    <BorderGlow
+                                        className={`${a.text} text-left`}
+                                        backgroundColor={a.bg}
+                                        glowColor={a.glowColor}
+                                        colors={a.colors}
+                                        borderRadius={16}
+                                        glowRadius={30}
+                                        fillOpacity={0.4}
+                                    >
+                                        <div className="p-5">
+                                        <span className={`inline-block rounded-full px-3 py-0.5 text-xs font-medium ${a.chip}`}>{a.label}</span>
+                                        <h2 className="mt-3 font-serif text-xl font-semibold">{m.title}</h2>
+                                        <p className="mt-1 text-sm opacity-85">
+                                            {m.location}
+                                            {m.visited_on && ` · ${m.visited_on}`}
+                                        </p>
+
+                                        {m.location_changed && (
+                                            <p className="mt-3 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">
+                                                This place may have been renamed or removed in PSGC. Please edit and re-select it.
+                                            </p>
+                                        )}
+
+                                        {m.note && <p className="mt-3 text-sm opacity-95">{m.note}</p>}
+
+                                        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                                            {confirmId === m.id ? (
+                                                <>
+                                                    <span className="mr-1">Delete this memory?</span>
+                                                    <SpecularButton onClick={() => remove(m.id)} textColor={a.btnColor} lineColor={a.btnColor}>
+                                                        Yes, delete
+                                                    </SpecularButton>
+                                                    <SpecularButton onClick={() => setConfirmId(null)} textColor={a.btnColor} lineColor={a.btnColor}>
+                                                        Keep it
+                                                    </SpecularButton>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <SpecularButton
+                                                        onClick={() => router.visit(`/memories/${m.id}/edit`)}
+                                                        textColor={a.btnColor}
+                                                        lineColor={a.btnColor}
+                                                    >
+                                                        Edit
+                                                    </SpecularButton>
+                                                    <SpecularButton onClick={() => setConfirmId(m.id)} textColor={a.btnColor} lineColor={a.btnColor}>
+                                                        Delete
+                                                    </SpecularButton>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                    </BorderGlow>
+                                </motion.div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="flex flex-wrap justify-center gap-2">
+                        {memories.links.map((l, i) =>
+                            l.url ? (
+                                <Link
+                                    key={i}
+                                    href={l.url}
+                                    preserveScroll
+                                    className={`rounded-lg border px-3 py-1 text-sm ${
+                                        l.active
+                                            ? 'border-orange-500 bg-orange-500 text-white'
+                                            : 'border-white/20 text-slate-200 hover:bg-white/10'
+                                    }`}
+                                    dangerouslySetInnerHTML={{ __html: l.label }}
+                                />
+                            ) : (
+                                <span key={i} className="px-3 py-1 text-sm text-slate-500" dangerouslySetInnerHTML={{ __html: l.label }} />
+                            ),
+                        )}
+                    </div>
                 </div>
             </div>
         </AppLayout>
