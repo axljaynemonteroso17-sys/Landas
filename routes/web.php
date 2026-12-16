@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JourneyController;
-use App\Http\Controllers\MemoryController;
+use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\PsgcController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\LikeController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -19,6 +21,8 @@ Route::prefix('{current_team}')
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
+    Route::get('feed', [FeedController::class, 'index'])->name('feed');
+    Route::post('experiences/{experience}/like', [LikeController::class, 'toggle'])->name('experiences.like');
 });
 
 require __DIR__.'/settings.php';
@@ -33,5 +37,5 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('journey', [JourneyController::class, 'index'])->name('journey');
-    Route::resource('memories', MemoryController::class)->except(['show']);
+    Route::resource('experiences', ExperienceController::class)->except(['show']);
 });

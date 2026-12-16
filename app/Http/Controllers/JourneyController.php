@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Memory;
+use App\Models\Experience;
 use App\Services\PsgcService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,7 +13,7 @@ class JourneyController extends Controller
     {
         $regions = collect($psgc->regions());
         $islandOf = $regions->pluck('islandGroupCode', 'code');
-        $mine = Memory::where('user_id', $request->user()->id)->pluck('region_code');
+        $mine = Experience::where('user_id', $request->user()->id)->pluck('region_code');
 
         $story = [
             ['key' => 'luzon', 'title' => 'Chapter I: The Northern Gate', 'subtitle' => 'Luzon',
@@ -26,7 +26,7 @@ class JourneyController extends Controller
 
         $sections = collect($story)->map(fn ($s) => $s + [
             'regions' => $regions->where('islandGroupCode', $s['key'])->values()->all(),
-            'memories' => $mine->filter(fn ($code) => ($islandOf[$code] ?? null) === $s['key'])->count(),
+            'experiences' => $mine->filter(fn ($code) => ($islandOf[$code] ?? null) === $s['key'])->count(),
         ])->all();
 
         return Inertia::render('journey/index', ['sections' => $sections]);

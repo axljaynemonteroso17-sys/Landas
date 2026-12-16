@@ -1,3 +1,4 @@
+import GlideSelect from '@/components/GlideSelect';
 import { useEffect, useState } from 'react';
 
 type Item = { code: string; name: string };
@@ -33,7 +34,7 @@ function useList(url: string | null) {
     return { data, loading, error };
 }
 
-export default function PsgcSelect({ value, onChange }: Props) {
+export default function PsgcSelect({ value = {}, onChange = () => {} }: Partial<Props>) {
     const regions = useList('/psgc/regions');
     const provinces = useList(value.region ? `/psgc/regions/${value.region}/provinces` : null);
 
@@ -47,31 +48,25 @@ export default function PsgcSelect({ value, onChange }: Props) {
               : null,
     );
 
-    const field = (
-        label: string,
-        list: ReturnType<typeof useList>,
-        key: Key,
-        disabled = false,
-        placeholder?: string,
-    ) => (
+    const field = (label: string, list: ReturnType<typeof useList>, key: Key, disabled = false, placeholder?: string) => (
         <div>
             <label className="mb-1 block text-sm font-medium capitalize">{label}</label>
-            <select
-                className="w-full rounded-md border bg-background p-2"
+            <GlideSelect
+                className="block w-full [&>button]:w-full [&>button]:justify-between"
+                options={list.data.map((i) => ({ value: i.code, label: i.name }))}
                 value={value[key] ?? ''}
+                placeholder={list.loading ? 'Loading...' : (placeholder ?? `Select ${label}`)}
                 disabled={disabled || list.loading}
-                onChange={(e) => {
-                    const item = list.data.find((i) => i.code === e.target.value);
-                    onChange(key, e.target.value, item?.name ?? '');
-                }}
-            >
-                <option value="">{list.loading ? 'Loading...' : (placeholder ?? `Select ${label}`)}</option>
-                {list.data.map((i) => (
-                    <option key={i.code} value={i.code}>
-                        {i.name}
-                    </option>
-                ))}
-            </select>
+                ariaLabel={label}
+                size="lg"
+                radius={12}
+                menuWidth={260}
+                accentColor="#93c5fd"
+                surfaceColor="#061633"
+                highlightColor="#163d78"
+                textColor="#ffffff"
+                onChange={(code, option) => onChange(key, code, String(option.label))}
+            />
             {list.error && <p className="mt-1 text-sm text-red-500">Could not load {label} list.</p>}
         </div>
     );
