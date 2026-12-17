@@ -195,7 +195,7 @@ export default function Welcome() {
                         <section className="mx-auto max-w-6xl px-6 py-16">
                             <h2 className="text-center font-serif text-3xl font-bold">Three island groups, one journey</h2>
                             <p className="mx-auto mt-3 max-w-2xl text-center text-slate-300">
-                                Follow the story from north to south, then save your own memories along the way.
+                                Follow the story from north to south, then save your own experiences along the way.
                             </p>
 
                             <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -223,7 +223,7 @@ export default function Welcome() {
                                 <div>
                                     <p className="font-serif text-3xl text-amber-300">1</p>
                                     <p className="mt-2 font-medium">Create an account</p>
-                                    <p className="mt-1 text-sm text-slate-300">Your memories are private to you.</p>
+                                    <p className="mt-1 text-sm text-slate-300">Your experiences are private to you.</p>
                                 </div>
                                 <div>
                                     <p className="font-serif text-3xl text-amber-300">2</p>
@@ -233,7 +233,7 @@ export default function Welcome() {
                                 <div>
                                     <p className="font-serif text-3xl text-amber-300">3</p>
                                     <p className="mt-2 font-medium">Watch your story grow</p>
-                                    <p className="mt-1 text-sm text-slate-300">The Journey page counts your memories per island group.</p>
+                                    <p className="mt-1 text-sm text-slate-300">The Journey page counts your experiences per island group.</p>
                                 </div>
                             </div>
                         </section>

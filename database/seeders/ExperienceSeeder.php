@@ -2,18 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\Memory;
+use App\Models\Experience;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-class MemorySeeder extends Seeder
+class ExperienceSeeder extends Seeder
 {
     public function run(): void
     {
         $user = User::where('email', 'test@example.com')->first()
             ?? User::factory()->create(['email' => 'test@example.com']);
 
-        $memories = [
+        $experiences = [
             // Luzon
             ['Laoag sunset by the dunes', 'Sandboarding at the Paoay dunes, then bagnet for dinner.', '2025-02-14',
                 '010000000', 'Ilocos Region', '012800000', 'Ilocos Norte', '012805000', 'City of Laoag'],
@@ -33,8 +33,8 @@ class MemorySeeder extends Seeder
                 '160000000', 'Caraga', '166700000', 'Surigao del Norte', '166714000', 'General Luna'],
         ];
 
-        foreach ($memories as [$title, $note, $date, $rc, $rn, $pc, $pn, $cc, $cn]) {
-            Memory::firstOrCreate(
+        foreach ($experiences as [$title, $note, $date, $rc, $rn, $pc, $pn, $cc, $cn]) {
+            Experience::firstOrCreate(
                 ['user_id' => $user->id, 'title' => $title],
                 [
                     'note' => $note,
