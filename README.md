@@ -60,8 +60,7 @@ A travel-memory app told as a story. Users journey through the Philippines in th
 | Member | Role |
 | ------ | ---- |
 | Joem S. Mendez | Technical Lead (Frontend), Documentation and Styling Lead |
-| Ax'l Jayne Monteroso |
-Technical Lead (Backend), Project Lead, Quality Assurance Lead |
+| Ax'l Jayne Monteroso | Technical Lead (Backend), Project Lead, Quality Assurance Lead |
 ## Credits and disclosure
 
 - Laravel React starter kit
